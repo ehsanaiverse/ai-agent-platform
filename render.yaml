@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hamraaz
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /api/v1/health/
+    autoDeploy: false
+    envVars:
+      - key: DEBUG
+        value: "false"

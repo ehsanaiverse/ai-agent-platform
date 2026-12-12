@@ -1,5 +1,5 @@
 # Application configuration / Settings
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 import os
 from functools import lru_cache
@@ -67,6 +67,17 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value):
+        """Render/Heroku-style URLs omit the driver; psycopg is the installed one."""
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return "postgresql+psycopg://" + value[len("postgres://"):]
+            if value.startswith("postgresql://"):
+                return "postgresql+psycopg://" + value[len("postgresql://"):]
+        return value
 
     def allowed_phone_number_ids(self) -> set[str]:
         """WHATSAPP_PHONE_NUMBER_ID plus the optional comma-separated extras."""
